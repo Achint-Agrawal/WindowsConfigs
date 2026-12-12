@@ -7,6 +7,10 @@ vim.opt.guicursor:append("a:blinkon0")
 
 require("config.line-endings").setup()
 
+if vim.fn.has("wsl") == 1 then
+  require("config.wsl").setup_options()
+end
+
 vim.filetype.add({
   extension = {
     props = "xml",

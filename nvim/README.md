@@ -4,6 +4,24 @@ This configuration uses [LazyVim](https://www.lazyvim.org/) with lazy.nvim.
 `setup-windows.ps1` links `%LOCALAPPDATA%\nvim` to this directory, so edits
 apply to the normal `nvim` command.
 
+## Use the same config in WSL
+
+Point the Ubuntu Neovim config at the `nvim` directory that Windows uses.
+Use the durable checkout, not a temporary worktree. Keep any existing Ubuntu
+config as a backup before you add the link. Verify the config path with
+`:echo stdpath('config')` if you set `XDG_CONFIG_HOME` or `NVIM_APPNAME`.
+
+WSL uses `lazyvim.wsl.json` and `lazy-lock.wsl.json` for its extras and plugin
+versions. Windows keeps its own files. Both platforms use their own data,
+cache, and state directories; do not link those directories.
+
+In WSL, Space a c sends a file or selected lines to Copilot CLI in tmux.
+WSL also keeps the Windows clipboard bridge, external file refresh, and
+manual formatting. The clipboard and file refresh regression checks are in
+`tests\wsl-platform.lua`. Set `NVIM_WSL_TEST_DIR` to a new temporary directory.
+Run `nvim --headless -i NONE --cmd "lua dofile([[<absolute test script path>]])"`.
+The checks use synthetic text and a simulated Copilot pane.
+
 ## Orcas development
 
 Open the checkout and then a source file:

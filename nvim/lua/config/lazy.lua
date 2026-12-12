@@ -14,7 +14,14 @@ if not (vim.uv or vim.loop).fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 
+local wsl = vim.fn.has("wsl") == 1
+local config = vim.fn.stdpath("config")
+if wsl then
+  vim.g.lazyvim_json = vim.fs.joinpath(config, "lazyvim.wsl.json")
+end
+
 require("lazy").setup({
+  lockfile = wsl and vim.fs.joinpath(config, "lazy-lock.wsl.json") or nil,
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
