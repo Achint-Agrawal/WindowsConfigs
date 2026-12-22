@@ -1074,6 +1074,21 @@ if (Test-Path $CopilotRepoDir) {
             Copy-Item $source $target -Recurse -Force
             Write-Host "  Installed skill: $skillName" -ForegroundColor Green
         }
+
+        $wslInstaller = "$CopilotRepoDir\install-skills-wsl.sh"
+        if ((Test-Path $wslInstaller) -and (Get-Command wsl.exe -ErrorAction SilentlyContinue)) {
+            $wslInstallerPath = wsl.exe -- wslpath -a ($wslInstaller -replace '\\', '/')
+            $wslSkillsPath = wsl.exe -- wslpath -a (("$CopilotRuntimeDir\skills") -replace '\\', '/')
+            $wslNamesPath = wsl.exe -- wslpath -a ($RepoSkillsDir -replace '\\', '/')
+            if ($LASTEXITCODE -eq 0 -and $wslInstallerPath -and $wslSkillsPath -and $wslNamesPath) {
+                wsl.exe -- bash $wslInstallerPath --source $wslSkillsPath --names-from $wslNamesPath
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Warning "WSL skill links were not fully installed. Run copilot/install-skills-wsl.sh in WSL to inspect conflicts."
+                }
+            } else {
+                Write-Warning "WSL is unavailable for skill installation. Run copilot/install-skills-wsl.sh in WSL when available."
+            }
+        }
     }
 
     # MCP configs and private skills are installed separately from achintStuff.
